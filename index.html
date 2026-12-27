@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prestige Car Detailing | Catálogo y Cotizador</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter, Montserrat & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'obsidian': '#050505',
+                        'carbon': '#111111',
+                        'graphite': '#1a1a1a',
+                        'chrome': '#C0C0C0',
+                        'silver-bright': '#E5E7EB',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Montserrat', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050505;
+            color: #E5E7EB;
+        }
+        .chrome-text {
+            background: linear-gradient(135deg, #FFFFFF 0%, #C0C0C0 45%, #8A8A8A 55%, #E5E7EB 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .chrome-border {
+            border: 1px solid rgba(192, 192, 192, 0.2);
+        }
+        .chrome-border-hover:hover {
+            border-color: rgba(229, 231, 235, 0.55);
+            box-shadow: 0 10px 30px -10px rgba(229, 231, 235, 0.12);
+        }
+        @keyframes pricePop {
+            0% { transform: scale(0.95); opacity: 0.6; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .price-animate {
+            animation: pricePop 0.25s ease-out forwards;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-silver-bright selection:text-obsidian overflow-x-hidden">
+
+    <!-- ======================== 1. NAVBAR FIJA ======================== -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-obsidian/90 backdrop-blur-md border-b border-white/10 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo en Navbar -->
+                <a href="#inicio" class="flex items-center gap-3 group">
+                    <div class="bg-obsidian rounded-xl overflow-hidden flex items-center">
+                        <img src="GEM_PHOTO_0C75A993-2DDD-4A5F-B1AB-5C21725D7069_L0_001_recent_photo_923AD5B0-22B5-459E-836F-110FF7C9CB94.jpg"
+                             alt="Prestige Car Detailing"
+                             class="h-12 w-auto object-contain mix-blend-lighten transition-transform duration-300 group-hover:scale-105"
+                             onerror="this.src='https://placehold.co/180x60/050505/E5E7EB?text=PRESTIGE'">
+                    </div>
+                </a>
+
+                <!-- Enlaces Desktop -->
+                <div class="hidden md:flex items-center space-x-8 font-heading text-sm tracking-wide uppercase">
+                    <a href="#inicio" class="text-silver-bright/80 hover:text-white transition-colors">Inicio</a>
+                    <a href="#paquetes" class="text-silver-bright/80 hover:text-white transition-colors">Paquetes</a>
+                    <a href="#extras" class="text-silver-bright/80 hover:text-white transition-colors">Extras</a>
+                    <a href="#horarios" class="text-silver-bright/80 hover:text-white transition-colors">Horarios</a>
+                </div>
+
+                <!-- Botón Cotizador + Menú Móvil -->
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="openCart()" class="relative flex items-center gap-2 bg-gradient-to-r from-silver-bright via-chrome to-silver-bright text-obsidian font-heading font-semibold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-full hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-white/5">
+                        <i class="ph-bold ph-clipboard-text text-lg"></i>
+                        <span class="hidden sm:inline">Cotizador</span>
+                        <span class="sm:hidden">Cita</span>
+                        <span id="cart-badge" class="ml-1 inline-flex items-center justify-center w-5 h-5 text-xs font-bold bg-obsidian text-white rounded-full">0</span>
+                    </button>
+
+                    <button type="button" onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-carbon border border-white/10 text-silver-bright hover:text-white" aria-label="Abrir menú">
+                        <i id="menu-icon" class="ph ph-list text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú desplegable Móvil -->
+        <div id="mobile-menu" class="hidden md:hidden bg-carbon border-b border-white/10 px-4 pt-2 pb-5 space-y-2">
+            <a href="#inicio" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-lg text-sm font-heading uppercase text-silver-bright hover:bg-graphite">Inicio</a>
+            <a href="#paquetes" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-lg text-sm font-heading uppercase text-silver-bright hover:bg-graphite">Paquetes</a>
+            <a href="#extras" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-lg text-sm font-heading uppercase text-silver-bright hover:bg-graphite">Extras</a>
+            <a href="#horarios" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-lg text-sm font-heading uppercase text-silver-bright hover:bg-graphite">Horarios</a>
+        </div>
+    </nav>
+
+    <!-- ======================== 2. SECCIÓN HERO ======================== -->
+    <section id="inicio" class="relative min-h-screen flex items-center justify-center pt-24 pb-16 px-4 overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(192,192,192,0.12)_0%,_rgba(5,5,5,1)_65%)] pointer-events-none"></div>
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-white/[0.03] blur-[120px] rounded-full pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-5xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-carbon border border-white/15 text-xs font-heading uppercase tracking-widest text-chrome mb-8">
+                <i class="ph-fill ph-sparkle text-silver-bright"></i>
+                Prestige Car Detailing
+            </div>
+
+            <!-- Logo Principal -->
+            <div class="flex justify-center mb-8">
+                <img src="GEM_PHOTO_0C75A993-2DDD-4A5F-B1AB-5C21725D7069_L0_001_recent_photo_923AD5B0-22B5-459E-836F-110FF7C9CB94.jpg"
+                     alt="Prestige Car Detailing Logo"
+                     class="w-72 sm:w-96 md:w-[440px] h-auto object-contain rounded-2xl mix-blend-lighten drop-shadow-[0_0_25px_rgba(255,255,255,0.08)]"
+                     onerror="this.src='https://placehold.co/440x220/050505/E5E7EB?text=PRESTIGE+CAR+DETAILING'">
+            </div>
+
+            <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-6 leading-tight">
+                <span class="chrome-text">Perfección y Brillo</span><br>
+                <span class="text-white">en Cada Detalle</span>
+            </h1>
+
+            <p class="max-w-2xl mx-auto text-base sm:text-lg text-silver-bright/75 font-light leading-relaxed mb-10">
+                Cuidado automotriz profesional con productos de alta calidad. Elige el tamaño de tu vehículo, selecciona tu paquete y arma tu cotización al instante.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#paquetes" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-white via-silver-bright to-chrome text-obsidian font-heading font-bold text-sm uppercase tracking-wider px-8 py-4 rounded-xl hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-white/10">
+                    Ver Paquetes y Precios
+                    <i class="ph-bold ph-arrow-down"></i>
+                </a>
+                <button type="button" onclick="openWhatsAppDirect()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-carbon border border-white/20 text-white font-heading font-semibold text-sm uppercase tracking-wider px-8 py-4 rounded-xl hover:bg-graphite hover:border-white/40 transition-all">
+                    <i class="ph-fill ph-whatsapp-logo text-xl text-emerald-400"></i>
+                    Agendar por WhatsApp
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== 3. PAQUETES Y SELECTOR DE TAMAÑO ======================== -->
+    <section id="paquetes" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 bg-carbon/50 border-t border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="font-heading text-xs uppercase tracking-[0.2em] text-chrome">Tarifas en MXN</span>
+                <h2 class="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-white mt-2 mb-4">Nuestros Paquetes</h2>
+                <p class="text-silver-bright/70 text-sm sm:text-base">
+                    Selecciona el tamaño de tu vehículo para actualizar los precios automáticamente.
+                </p>
+            </div>
+
+            <!-- Selector de Tamaño -->
+            <div class="flex flex-col items-center mb-10">
+                <p class="text-xs font-heading uppercase tracking-widest text-chrome mb-3">Tamaño de tu vehículo:</p>
+                <div class="inline-flex flex-wrap justify-center gap-2 p-1.5 bg-obsidian border border-white/15 rounded-2xl w-full max-w-2xl">
+                    <button type="button" onclick="setVehicleSize('sedan')" data-size="sedan" class="size-btn flex-1 min-w-[150px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-heading font-semibold transition-all bg-gradient-to-r from-silver-bright to-chrome text-obsidian shadow-md">
+                        <i class="ph-bold ph-car text-lg"></i>
+                        Sedán / Compacto
+                    </button>
+                    <button type="button" onclick="setVehicleSize('suv')" data-size="suv" class="size-btn flex-1 min-w-[150px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-heading font-semibold transition-all text-silver-bright hover:text-white hover:bg-graphite">
+                        <i class="ph-bold ph-jeep text-lg"></i>
+                        SUV / Crossover
+                    </button>
+                    <button type="button" onclick="setVehicleSize('pickup')" data-size="pickup" class="size-btn flex-1 min-w-[175px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-heading font-semibold transition-all text-silver-bright hover:text-white hover:bg-graphite">
+                        <i class="ph-bold ph-truck text-lg"></i>
+                        Pickup / Camioneta Grande
+                    </button>
+                </div>
+
+                <!-- Badge dinámico para Pickup / Camioneta Grande -->
+                <div id="tolvas-banner" class="hidden mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 text-xs font-heading font-semibold tracking-wide">
+                    <i class="ph-bold ph-check-circle text-base"></i>
+                    Incluye lavado de tolvas
+                </div>
+            </div>
+
+            <!-- Grid de los 3 Paquetes -->
+            <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                <!-- Renderizado por JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== 4. SECCIÓN DE EXTRAS ======================== -->
+    <section id="extras" class="py-20 px-4 sm:px-6 lg:px-8 bg-obsidian border-t border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="font-heading text-xs uppercase tracking-[0.2em] text-chrome">Complementos</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white mt-2 mb-3">Extras Opcionales</h2>
+                <p class="text-silver-bright/70 text-sm sm:text-base">Personaliza tu servicio agregando cualquiera de estos extras a tu cotizador.</p>
+            </div>
+
+            <div id="extras-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Renderizado por JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== 5. FOOTER (HORARIOS & REDES) ======================== -->
+    <footer id="horarios" class="bg-carbon/60 border-t border-white/10 pt-16 pb-10 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 border-b border-white/10">
+                <!-- Marca -->
+                <div>
+                    <img src="GEM_PHOTO_0C75A993-2DDD-4A5F-B1AB-5C21725D7069_L0_001_recent_photo_923AD5B0-22B5-459E-836F-110FF7C9CB94.jpg"
+                         alt="Prestige Car Detailing"
+                         class="h-14 w-auto object-contain mix-blend-lighten mb-4"
+                         onerror="this.src='https://placehold.co/180x60/050505/E5E7EB?text=PRESTIGE'">
+                    <p class="text-sm text-silver-bright/65 leading-relaxed max-w-xs">
+                        Detallado automotriz profesional con acabados de alto nivel y atención dedicada a tu vehículo.
+                    </p>
+                </div>
+
+                <!-- Horarios (Únicamente los solicitados, sin dirección ni mapa) -->
+                <div>
+                    <h4 class="font-heading font-bold text-white uppercase text-sm tracking-wider mb-4">Horarios</h4>
+                    <ul class="space-y-3 text-sm text-silver-bright/80">
+                        <li class="flex items-start gap-2.5">
+                            <i class="ph-bold ph-clock text-chrome mt-0.5 text-lg"></i>
+                            <div>
+                                <p class="font-medium text-white">Miércoles</p>
+                                <p class="text-silver-bright/70">5:00 pm a 9:00 pm</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <i class="ph-bold ph-calendar-check text-chrome mt-0.5 text-lg"></i>
+                            <div>
+                                <p class="font-medium text-white">Sábados y domingos</p>
+                                <p class="text-silver-bright/70">10:00 am a 7:00 pm</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Contacto y Redes Sociales (WhatsApp, Instagram, TikTok — SIN Facebook) -->
+                <div>
+                    <h4 class="font-heading font-bold text-white uppercase text-sm tracking-wider mb-4">Contacto y Redes</h4>
+                    <div class="flex flex-col gap-3">
+                        <button type="button" onclick="openWhatsAppDirect()" class="flex items-center gap-3 text-sm text-silver-bright hover:text-white transition-colors w-fit group">
+                            <span class="w-10 h-10 rounded-xl bg-obsidian border border-white/15 flex items-center justify-center text-emerald-400 group-hover:border-emerald-400/50 transition-colors">
+                                <i class="ph-bold ph-whatsapp-logo text-xl"></i>
+                            </span>
+                            <span>473 120 5453</span>
+                        </button>
+                        <button type="button" onclick="openInstagram()" class="flex items-center gap-3 text-sm text-silver-bright hover:text-white transition-colors w-fit group">
+                            <span class="w-10 h-10 rounded-xl bg-obsidian border border-white/15 flex items-center justify-center text-silver-bright group-hover:border-white/40 transition-colors">
+                                <i class="ph-bold ph-instagram-logo text-xl"></i>
+                            </span>
+                            <span>@prestige_detailiing</span>
+                        </button>
+                        <button type="button" onclick="openTikTok()" class="flex items-center gap-3 text-sm text-silver-bright hover:text-white transition-colors w-fit group">
+                            <span class="w-10 h-10 rounded-xl bg-obsidian border border-white/15 flex items-center justify-center text-silver-bright group-hover:border-white/40 transition-colors">
+                                <i class="ph-bold ph-tiktok-logo text-xl"></i>
+                            </span>
+                            <span>@prestige_detailiing</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-8 text-center text-xs text-silver-bright/45">
+                &copy; 2026 Prestige Car Detailing. Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <!-- ======================== 6. DRAWER COTIZADOR ======================== -->
+    <div id="cart-backdrop" onclick="closeCart()" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden transition-opacity opacity-0"></div>
+
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-carbon border-l border-white/15 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+        <!-- Header -->
+        <div class="p-5 border-b border-white/10 flex items-center justify-between bg-obsidian">
+            <div class="flex items-center gap-2.5">
+                <i class="ph-bold ph-clipboard-text text-xl text-chrome"></i>
+                <h3 class="font-heading font-bold text-lg text-white">Mi Cotizador</h3>
+            </div>
+            <button type="button" onclick="closeCart()" class="p-2 rounded-lg text-silver-bright hover:text-white hover:bg-graphite transition-colors" aria-label="Cerrar cotizador">
+                <i class="ph-bold ph-x text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Contenido scrollable -->
+        <div class="flex-1 overflow-y-auto p-5 space-y-5">
+            <div class="space-y-2">
+                <div class="flex items-center justify-between bg-obsidian border border-white/10 rounded-xl px-4 py-2.5 text-xs">
+                    <span class="text-silver-bright/70">Vehículo seleccionado:</span>
+                    <span id="cart-size-label" class="font-heading font-semibold text-white uppercase">Sedán / Compacto</span>
+                </div>
+                <div id="cart-tolvas-badge" class="hidden flex items-center gap-2 bg-emerald-500/10 border border-emerald-400/30 rounded-xl px-4 py-2 text-xs text-emerald-300 font-heading font-medium">
+                    <i class="ph-bold ph-check-circle text-sm"></i>
+                    <span>Incluye lavado de tolvas</span>
+                </div>
+            </div>
+
+            <!-- Lista de servicios y extras agregados -->
+            <div id="cart-items" class="space-y-3"></div>
+
+            <!-- Formulario -->
+            <div class="pt-4 border-t border-white/10 space-y-3">
+                <h4 class="font-heading font-semibold text-xs uppercase tracking-wider text-chrome">Datos para agendar cita</h4>
+                <div>
+                    <label for="client-name" class="block text-xs text-silver-bright/70 mb-1">Tu nombre *</label>
+                    <input id="client-name" type="text" placeholder="Ej. Carlos Mendoza" class="w-full bg-obsidian border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-chrome">
+                </div>
+                <div>
+                    <label for="client-car" class="block text-xs text-silver-bright/70 mb-1">Modelo y color del auto *</label>
+                    <input id="client-car" type="text" placeholder="Ej. Jetta GLI negro" class="w-full bg-obsidian border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-chrome">
+                </div>
+                <div>
+                    <label for="client-date" class="block text-xs text-silver-bright/70 mb-1">Fecha deseada</label>
+                    <input id="client-date" type="date" class="w-full bg-obsidian border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-chrome [color-scheme:dark]">
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer del Drawer -->
+        <div class="p-5 border-t border-white/10 bg-obsidian space-y-4">
+            <div class="space-y-1">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-silver-bright/70">Total estimado (MXN)</span>
+                    <span id="cart-total" class="font-heading font-extrabold text-2xl chrome-text">$0 MXN</span>
+                </div>
+                <p id="cart-pet-note" class="hidden text-[11px] text-amber-300 text-right font-medium">
+                    + Quitado de pelos de mascota (a cotizar al revisar)
+                </p>
+            </div>
+            <button type="button" onclick="sendWhatsApp()" class="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-heading font-bold text-sm uppercase tracking-wider py-3.5 px-4 rounded-xl transition-all active:scale-95 shadow-lg shadow-emerald-900/30">
+                <i class="ph-fill ph-whatsapp-logo text-xl"></i>
+                Enviar cotización por WhatsApp
+            </button>
+        </div>
+    </aside>
+
+    <!-- Notificación Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-white text-obsidian font-heading font-semibold text-xs sm:text-sm px-5 py-3 rounded-full shadow-2xl flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-6 pointer-events-none">
+        <i class="ph-fill ph-check-circle text-emerald-600 text-lg"></i>
+        <span id="toast-message">Agregado al cotizador</span>
+    </div>
+
+    <!-- ======================== JAVASCRIPT INTERACTIVO ======================== -->
+    <script>
+        const WHATSAPP_NUMBER = "524731205453";
+        const SOCIAL_HANDLE = "prestige_detailiing";
+
+        // Construcción dinámica de URLs externas
+        function buildWhatsAppUrl(text) {
+            const proto = "https:";
+            const slashes = "//";
+            const host = "wa" + ".me/";
+            return proto + slashes + host + WHATSAPP_NUMBER + "?text=" + text;
+        }
+
+        function openWhatsAppDirect() {
+            const msg = encodeURIComponent("Hola Prestige Car Detailing, me gustaría agendar una cita o recibir información.");
+            window.open(buildWhatsAppUrl(msg), "_blank", "noopener,noreferrer");
+        }
+
+        function openInstagram() {
+            const url = "https:" + "//" + "instagram" + ".com/" + SOCIAL_HANDLE;
+            window.open(url, "_blank", "noopener,noreferrer");
+        }
+
+        function openTikTok() {
+            const url = "https:" + "//" + "tiktok" + ".com/@" + SOCIAL_HANDLE;
+            window.open(url, "_blank", "noopener,noreferrer");
+        }
+
+        // Exactamente los 3 paquetes oficiales
+        const packages = [
+            {
+                id: 1,
+                name: "Paquete 1",
+                subtitle: "Básico",
+                badge: "Esencial",
+                description: "Limpieza ideal para mantener tu vehículo impecable por fuera y por dentro.",
+                prices: { sedan: 160, suv: 190, pickup: 220 },
+                features: [
+                    "Lavado exterior básico",
+                    "Limpieza de cristales",
+                    "Lavado de llantas",
+                    "Aspirado básico",
+                    "Limpieza de tablero básica",
+                    "Abrillantador de llantas"
+                ]
+            },
+            {
+                id: 2,
+                name: "Paquete 2",
+                subtitle: "Espuma + Detallado",
+                badge: "Más popular",
+                description: "Prelavado con espuma activa y limpieza más profunda para un brillo superior.",
+                prices: { sedan: 275, suv: 320, pickup: 370 },
+                features: [
+                    "Lavado exterior más prelavado con espuma activa",
+                    "Lavado de cristales",
+                    "Aspirado detallado",
+                    "Detallado interior",
+                    "Lavado de llantas + rines",
+                    "Limpieza de tablero completo",
+                    "Abrillantador de llantas",
+                    "Lavado de tapetes básico"
+                ]
+            },
+            {
+                id: 3,
+                name: "Paquete 3",
+                subtitle: "Completo + Vestiduras en seco",
+                badge: "Servicio estrella",
+                description: "El cuidado integral con protección UV, tapetes y lavado de vestiduras en seco.",
+                prices: { sedan: 480, suv: 560, pickup: 650 },
+                features: [
+                    "Todo lo de los paquetes anteriores",
+                    "Detallado completo interior",
+                    "Detallado exterior",
+                    "Protección contra rayos UV en la pintura",
+                    "Lavado de tapetes de tela y plástico",
+                    "Lavado de vestiduras en seco"
+                ]
+            }
+        ];
+
+        // Exactamente los 3 extras oficiales
+        const extras = [
+            {
+                id: 101,
+                name: "Cera",
+                price: 50,
+                priceLabel: "+$50 MXN",
+                icon: "ph-sparkle",
+                description: "Capa protectora que realza el brillo de la pintura y ayuda a repeler el polvo.",
+                isVariable: false
+            },
+            {
+                id: 102,
+                name: "Brillo de plásticos exteriores",
+                price: 25,
+                priceLabel: "+$25 MXN",
+                icon: "ph-drop",
+                description: "Acondicionamiento para devolver color y protección a molduras y plásticos exteriores.",
+                isVariable: false
+            },
+            {
+                id: 103,
+                name: "Quitado de pelos de mascota",
+                price: 0,
+                priceLabel: "+Depende (a cotizar al revisar)",
+                icon: "ph-paw-print",
+                description: "Remoción de pelo en asientos y alfombras; el costo se define al revisar el vehículo.",
+                isVariable: true
+            }
+        ];
+
+        // Estado de la aplicación
+        let currentSize = "sedan";
+        let selectedPackageId = null;
+        let selectedExtrasIds = [];
+
+        const sizeLabels = {
+            sedan: "Sedán / Compacto",
+            suv: "SUV / Crossover",
+            pickup: "Pickup / Camioneta Grande"
+        };
+
+        const formatMXN = (amount) => "$" + amount.toLocaleString("es-MX") + " MXN";
+
+        // Renderizar tarjetas de los 3 paquetes
+        function renderServices() {
+            const grid = document.getElementById("services-grid");
+            const isPickup = currentSize === "pickup";
+
+            grid.innerHTML = packages.map(pkg => {
+                const price = pkg.prices[currentSize];
+                const isSelected = selectedPackageId === pkg.id;
+
+                return `
+                    <div class="bg-obsidian chrome-border chrome-border-hover rounded-2xl p-6 flex flex-col justify-between transition-all duration-300 ${isSelected ? 'ring-1 ring-silver-bright border-silver-bright/60' : ''}">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <span class="text-[11px] font-heading uppercase tracking-wider text-chrome">${pkg.subtitle}</span>
+                                <span class="px-2.5 py-1 rounded-full bg-graphite border border-white/15 text-[10px] font-heading font-semibold uppercase tracking-wide text-white">${pkg.badge}</span>
+                            </div>
+
+                            <h3 class="font-heading font-bold text-xl text-white mb-2">${pkg.name}</h3>
+                            <p class="text-sm text-silver-bright/70 leading-relaxed mb-5">${pkg.description}</p>
+
+                            ${isPickup ? `
+                                <div class="mb-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 text-xs font-heading font-semibold">
+                                    <i class="ph-bold ph-check-circle text-sm"></i>
+                                    Incluye lavado de tolvas
+                                </div>
+                            ` : ''}
+
+                            <ul class="space-y-2.5 mb-6">
+                                ${pkg.features.map(feat => `
+                                    <li class="flex items-start gap-2 text-xs sm:text-sm text-silver-bright/85">
+                                        <i class="ph-bold ph-check text-chrome mt-0.5 shrink-0"></i>
+                                        <span>${feat}</span>
+                                    </li>
+                                `).join("")}
+                                ${isPickup ? `
+                                    <li class="flex items-start gap-2 text-xs sm:text-sm text-emerald-300 font-medium">
+                                        <i class="ph-bold ph-check text-emerald-400 mt-0.5 shrink-0"></i>
+                                        <span>Lavado de tolvas</span>
+                                    </li>
+                                ` : ''}
+                            </ul>
+                        </div>
+
+                        <div class="pt-5 border-t border-white/10">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-[11px] uppercase tracking-wider text-silver-bright/50">Precio ${sizeLabels[currentSize].split(" ")[0]}</span>
+                                <div class="font-heading font-extrabold text-2xl text-white price-animate">${formatMXN(price)}</div>
+                            </div>
+
+                            <button type="button" onclick="selectPackage(${pkg.id})" class="w-full py-3 px-4 rounded-xl font-heading font-semibold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-95 ${
+                                isSelected
+                                ? 'bg-graphite border border-emerald-500/50 text-emerald-400 hover:bg-obsidian'
+                                : 'bg-gradient-to-r from-silver-bright to-chrome text-obsidian hover:opacity-90'
+                            }">
+                                ${isSelected
+                                    ? '<i class="ph-bold ph-check"></i> Agregado al cotizador'
+                                    : '<i class="ph-bold ph-plus"></i> Agregar al cotizador'
+                                }
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // Renderizar tarjetas de los 3 extras
+        function renderExtras() {
+            const grid = document.getElementById("extras-grid");
+            grid.innerHTML = extras.map(extra => {
+                const isSelected = selectedExtrasIds.includes(extra.id);
+                return `
+                    <div class="bg-carbon chrome-border chrome-border-hover rounded-2xl p-6 flex flex-col justify-between transition-all duration-300 ${isSelected ? 'ring-1 ring-emerald-400/60 border-emerald-400/50' : ''}">
+                        <div>
+                            <div class="flex items-center justify-between gap-3 mb-4">
+                                <div class="w-11 h-11 rounded-xl bg-obsidian border border-white/15 flex items-center justify-center text-chrome">
+                                    <i class="ph-bold ${extra.icon} text-xl"></i>
+                                </div>
+                                <span class="font-heading font-bold text-xs sm:text-sm text-right ${extra.isVariable ? 'text-amber-300' : 'text-white'}">${extra.priceLabel}</span>
+                            </div>
+                            <h3 class="font-heading font-bold text-lg text-white mb-2">${extra.name}</h3>
+                            <p class="text-xs sm:text-sm text-silver-bright/70 leading-relaxed mb-5">${extra.description}</p>
+                        </div>
+                        <button type="button" onclick="toggleExtra(${extra.id})" class="w-full py-2.5 px-4 rounded-xl font-heading font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
+                            isSelected
+                            ? 'bg-obsidian border border-emerald-500/50 text-emerald-400 hover:bg-graphite'
+                            : 'bg-obsidian border border-white/15 text-silver-bright hover:border-white/40 hover:text-white'
+                        }">
+                            ${isSelected
+                                ? '<i class="ph-bold ph-check"></i> Agregado'
+                                : '<i class="ph-bold ph-plus"></i> Agregar al cotizador'
+                            }
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // Cambiar tamaño del vehículo
+        function setVehicleSize(size) {
+            currentSize = size;
+            document.querySelectorAll(".size-btn").forEach(btn => {
+                if (btn.dataset.size === size) {
+                    btn.className = "size-btn flex-1 min-w-[150px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-heading font-semibold transition-all bg-gradient-to-r from-silver-bright to-chrome text-obsidian shadow-md";
+                } else {
+                    btn.className = "size-btn flex-1 min-w-[150px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-heading font-semibold transition-all text-silver-bright hover:text-white hover:bg-graphite";
+                }
+            });
+
+            document.getElementById("cart-size-label").textContent = sizeLabels[size];
+            const tolvasBanner = document.getElementById("tolvas-banner");
+            const cartTolvasBadge = document.getElementById("cart-tolvas-badge");
+            if (size === "pickup") {
+                tolvasBanner.classList.remove("hidden");
+                cartTolvasBadge.classList.remove("hidden");
+            } else {
+                tolvasBanner.classList.add("hidden");
+                cartTolvasBadge.classList.add("hidden");
+            }
+
+            renderServices();
+            updateCartUI();
+        }
+
+        // Seleccionar / deseleccionar paquete
+        function selectPackage(id) {
+            const pkg = packages.find(p => p.id === id);
+            if (selectedPackageId === id) {
+                selectedPackageId = null;
+                showToast(`Quitado: ${pkg.name}`);
+            } else {
+                selectedPackageId = id;
+                showToast(`Agregado: ${pkg.name} (${pkg.subtitle})`);
+            }
+            renderServices();
+            updateCartUI();
+        }
+
+        // Agregar / quitar extra
+        function toggleExtra(id) {
+            const index = selectedExtrasIds.indexOf(id);
+            const extra = extras.find(e => e.id === id);
+            if (index > -1) {
+                selectedExtrasIds.splice(index, 1);
+                showToast(`Quitado: ${extra.name}`);
+            } else {
+                selectedExtrasIds.push(id);
+                showToast(`Agregado: ${extra.name}`);
+            }
+            renderExtras();
+            updateCartUI();
+        }
+
+        // Actualizar interfaz del cotizador
+        function updateCartUI() {
+            const totalItemsCount = (selectedPackageId ? 1 : 0) + selectedExtrasIds.length;
+            document.getElementById("cart-badge").textContent = totalItemsCount;
+
+            const container = document.getElementById("cart-items");
+            const totalEl = document.getElementById("cart-total");
+            const petNote = document.getElementById("cart-pet-note");
+
+            if (totalItemsCount === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-4 bg-obsidian/50 border border-dashed border-white/15 rounded-xl">
+                        <i class="ph ph-car-profile text-3xl text-white/30 mb-2"></i>
+                        <p class="text-sm text-silver-bright/60">Tu cotizador está vacío.</p>
+                        <p class="text-xs text-silver-bright/40 mt-1">Agrega un paquete y extras opcionales.</p>
+                    </div>
+                `;
+                totalEl.textContent = "$0 MXN";
+                petNote.classList.add("hidden");
+                return;
+            }
+
+            let total = 0;
+            let hasPetHair = false;
+            let html = "";
+
+            if (selectedPackageId) {
+                const pkg = packages.find(p => p.id === selectedPackageId);
+                const price = pkg.prices[currentSize];
+                total += price;
+                html += `
+                    <div class="flex items-center justify-between gap-3 bg-obsidian border border-white/15 rounded-xl p-3.5">
+                        <div>
+                            <span class="text-[10px] font-heading uppercase tracking-wider text-chrome">${pkg.subtitle}</span>
+                            <h5 class="font-heading font-semibold text-sm text-white">${pkg.name}</h5>
+                            <span class="text-xs text-silver-bright font-medium">${formatMXN(price)}</span>
+                        </div>
+                        <button type="button" onclick="selectPackage(${pkg.id})" class="p-2 rounded-lg text-silver-bright/50 hover:text-red-400 hover:bg-graphite transition-colors" title="Quitar paquete">
+                            <i class="ph-bold ph-trash text-lg"></i>
+                        </button>
+                    </div>
+                `;
+            }
+
+            selectedExtrasIds.forEach(id => {
+                const extra = extras.find(e => e.id === id);
+                if (extra.isVariable) {
+                    hasPetHair = true;
+                } else {
+                    total += extra.price;
+                }
+                html += `
+                    <div class="flex items-center justify-between gap-3 bg-obsidian border border-white/10 rounded-xl p-3.5">
+                        <div>
+                            <span class="text-[10px] font-heading uppercase tracking-wider text-chrome">Extra</span>
+                            <h5 class="font-heading font-semibold text-sm text-white">${extra.name}</h5>
+                            <span class="text-xs ${extra.isVariable ? 'text-amber-300' : 'text-silver-bright'} font-medium">${extra.priceLabel}</span>
+                        </div>
+                        <button type="button" onclick="toggleExtra(${extra.id})" class="p-2 rounded-lg text-silver-bright/50 hover:text-red-400 hover:bg-graphite transition-colors" title="Quitar extra">
+                            <i class="ph-bold ph-trash text-lg"></i>
+                        </button>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            totalEl.textContent = formatMXN(total);
+            petNote.classList.toggle("hidden", !hasPetHair);
+        }
+
+        // Enviar cotización por WhatsApp
+        function sendWhatsApp() {
+            if (!selectedPackageId && selectedExtrasIds.length === 0) {
+                showToast("Agrega un paquete o extra primero");
+                return;
+            }
+
+            const name = document.getElementById("client-name").value.trim() || "Cliente";
+            const car = document.getElementById("client-car").value.trim() || "No especificado";
+            const date = document.getElementById("client-date").value || "Por confirmar";
+
+            let total = 0;
+            const lines = [];
+            let hasPetHair = false;
+
+            if (selectedPackageId) {
+                const pkg = packages.find(p => p.id === selectedPackageId);
+                const price = pkg.prices[currentSize];
+                total += price;
+                lines.push(`• ${pkg.name} - ${pkg.subtitle} (${formatMXN(price)})`);
+            }
+
+            selectedExtrasIds.forEach(id => {
+                const extra = extras.find(e => e.id === id);
+                if (extra.isVariable) {
+                    hasPetHair = true;
+                    lines.push(`• Extra: ${extra.name} (A cotizar al revisar)`);
+                } else {
+                    total += extra.price;
+                    lines.push(`• Extra: ${extra.name} (+${formatMXN(extra.price)})`);
+                }
+            });
+
+            const tolvasLine = currentSize === "pickup" ? "\n*Beneficio:* Incluye lavado de tolvas" : "";
+            const totalText = hasPetHair
+                ? `${formatMXN(total)} + quitado de pelos de mascota (a cotizar al revisar)`
+                : formatMXN(total);
+
+            const rawMessage =
+                `Hola *Prestige Car Detailing*! Quiero solicitar una cotización / cita:\n\n` +
+                `*Nombre:* ${name}\n` +
+                `*Vehículo (modelo/color):* ${car}\n` +
+                `*Tamaño:* ${sizeLabels[currentSize]}${tolvasLine}\n` +
+                `*Fecha deseada:* ${date}\n\n` +
+                `*Servicios seleccionados:*\n${lines.join("\n")}\n\n` +
+                `*Total estimado:* ${totalText}`;
+
+            window.open(buildWhatsAppUrl(encodeURIComponent(rawMessage)), "_blank", "noopener,noreferrer");
+        }
+
+        // Abrir y cerrar Drawer
+        function openCart() {
+            const backdrop = document.getElementById("cart-backdrop");
+            const drawer = document.getElementById("cart-drawer");
+            backdrop.classList.remove("hidden");
+            setTimeout(() => {
+                backdrop.classList.remove("opacity-0");
+                drawer.classList.remove("translate-x-full");
+            }, 10);
+        }
+
+        function closeCart() {
+            const backdrop = document.getElementById("cart-backdrop");
+            const drawer = document.getElementById("cart-drawer");
+            backdrop.classList.add("opacity-0");
+            drawer.classList.add("translate-x-full");
+            setTimeout(() => {
+                backdrop.classList.add("hidden");
+            }, 300);
+        }
+
+        // Menú móvil
+        function toggleMobileMenu() {
+            const menu = document.getElementById("mobile-menu");
+            const icon = document.getElementById("menu-icon");
+            menu.classList.toggle("hidden");
+            icon.className = menu.classList.contains("hidden") ? "ph ph-list text-xl" : "ph ph-x text-xl";
+        }
+
+        // Toast notification
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toast-message").textContent = msg;
+            toast.classList.remove("opacity-0", "translate-y-6");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-6");
+            }, 2400);
+        }
+
+        // Inicialización
+        window.addEventListener("DOMContentLoaded", () => {
+            renderServices();
+            renderExtras();
+            updateCartUI();
+        });
+    </script>
+</body>
+</html>
